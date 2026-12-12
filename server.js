@@ -1,0 +1,6 @@
+import express from 'express';import helmet from 'helmet';import pg from 'pg';import {percentage,rubric} from './grading.js';
+const app=express();app.use(helmet());app.use(express.json({limit:'16kb'}));app.use(express.static('public'));
+const pool=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL}):null;
+app.get('/api/health',async(req,res)=>{try{if(!pool)return res.status(503).json({status:'database not configured'});await pool.query('SELECT 1');res.json({status:'ok'})}catch{res.status(503).json({status:'database unavailable'})}});
+app.post('/api/demo/grade',(req,res)=>{try{const p=percentage(req.body.score,req.body.max);res.json({percentage:p,rubric:rubric(p),policy:'Illustrative, not verified KNEC policy'})}catch{res.status(400).json({error:'Invalid score or maximum'})}});
+app.listen(process.env.PORT||4000,'0.0.0.0');

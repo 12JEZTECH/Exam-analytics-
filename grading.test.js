@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {percentage,rubric} from './grading.js';test('normalization',()=>assert.equal(percentage(35,50),70));test('invalid score',()=>assert.throws(()=>percentage(51,50)));test('rubric boundary',()=>assert.equal(rubric(75),'EE2'));

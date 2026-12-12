@@ -1,3 +1,4 @@
+import {mountSchool} from './school.js';
 import {consolidate,improvement,bestSeven} from './assessment.js';
 import {readFile} from 'node:fs/promises';
 import express from 'express';import helmet from 'helmet';import pg from 'pg';import {percentage,rubric} from './grading.js';
@@ -8,5 +9,6 @@ app.post('/api/demo/grade',(req,res)=>{try{const p=percentage(req.body.score,req
 app.post('/api/demo/consolidate',(req,res)=>{try{res.json({percentage:consolidate(req.body.parts)})}catch{res.status(400).json({error:'Invalid components'})}});
 app.post('/api/demo/improvement',(req,res)=>{const {current,previous}=req.body;if(![current,previous].every(x=>Number.isFinite(x)&&x>=0&&x<=100))return res.status(400).json({error:'Invalid percentages'});res.json({change:improvement(current,previous)})});
 app.post('/api/demo/best-seven',(req,res)=>{try{res.json({points:bestSeven(req.body.points),policy:'Generic calculation, not official KCSE grading'})}catch{res.status(400).json({error:'Seven valid subject points required'})}});
-if(pool){const client=await pool.connect();try{await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(7348201)');await client.query(await readFile(new URL('./db/001_core.sql',import.meta.url),'utf8'));await client.query(await readFile(new URL('./db/002_analytics.sql',import.meta.url),'utf8'));await client.query('COMMIT');console.log('Core migration applied')}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}}
+mountSchool(app,pool);
+if(pool){const client=await pool.connect();try{await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(7348201)');await client.query(await readFile(new URL('./db/001_core.sql',import.meta.url),'utf8'));await client.query(await readFile(new URL('./db/002_analytics.sql',import.meta.url),'utf8'));await client.query(await readFile(new URL('./db/003_auth.sql',import.meta.url),'utf8'));await client.query('COMMIT');console.log('Core migration applied')}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}}
 app.listen(process.env.PORT||4000,'0.0.0.0');

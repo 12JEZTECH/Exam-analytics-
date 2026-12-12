@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS staff_accounts(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),school_id uuid NOT NULL REFERENCES schools(id),email text UNIQUE NOT NULL,password_hash text NOT NULL,role text NOT NULL CHECK(role IN ('ADMIN','TEACHER','DEAN')),active boolean NOT NULL DEFAULT true);
+CREATE TABLE IF NOT EXISTS staff_sessions(token_hash text PRIMARY KEY,account_id uuid NOT NULL REFERENCES staff_accounts(id) ON DELETE CASCADE,expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS assessment_audit(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,school_id uuid NOT NULL REFERENCES schools(id),actor_id uuid NOT NULL REFERENCES staff_accounts(id),action text NOT NULL,details jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now());

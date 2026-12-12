@@ -1,0 +1,4 @@
+export function consolidate(parts){if(!Array.isArray(parts)||!parts.length)throw Error('No components');let sum=0,w=0;for(const p of parts){if(!Number.isFinite(p.percent)||p.percent<0||p.percent>100||!Number.isFinite(p.weight)||p.weight<=0)throw Error('Invalid component');sum+=p.percent*p.weight;w+=p.weight}return Math.round(sum/w*100)/100}
+export function rank(rows){const sorted=rows.map(r=>({...r})).sort((a,b)=>b.mean-a.mean);return sorted.map((r,i)=>{r.position=i&&r.mean===sorted[i-1].mean?sorted[i-1].position:i+1;return r})}
+export function improvement(current,previous){return Math.round((current-previous)*100)/100}
+export function bestSeven(points){if(!Array.isArray(points)||points.length<7||points.some(p=>!Number.isInteger(p)||p<1||p>12))throw Error('Seven valid subject points required');return [...points].sort((a,b)=>b-a).slice(0,7).reduce((a,b)=>a+b,0)}

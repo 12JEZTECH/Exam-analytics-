@@ -1,0 +1,2 @@
+export function percentage(score,max){if(!Number.isFinite(score)||!Number.isFinite(max)||max<=0||score<0||score>max)throw Error('Invalid score');return Math.round(score/max*10000)/100}
+export function rubric(p){if(!Number.isFinite(p)||p<0||p>100)throw Error('Invalid percentage');return [[90,'EE1'],[75,'EE2'],[58,'ME1'],[41,'ME2'],[31,'AE1'],[21,'AE2'],[11,'BE1'],[0,'BE2']].find(([n])=>p>=n)[1]}

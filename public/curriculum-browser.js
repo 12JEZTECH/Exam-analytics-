@@ -1,0 +1,6 @@
+const host=document.createElement('section');
+const heading=document.createElement('h2');heading.textContent='International curriculum catalogue';host.append(heading);
+const status=document.createElement('p');status.setAttribute('role','status');host.append(status);
+const button=document.createElement('button');button.textContent='Browse countries and curricula';host.append(button);
+button.addEventListener('click',async()=>{button.disabled=true;status.textContent='Loading curriculum profiles…';try{const r=await fetch('/curriculum-catalogue.json');if(!r.ok)throw Error('Catalogue unavailable');const data=await r.json();const country=document.createElement('select');country.setAttribute('aria-label','Country');const profile=document.createElement('select');profile.setAttribute('aria-label','Curriculum');for(const c of data.countries)country.add(new Option(c.name,c.code));const refresh=()=>{profile.replaceChildren();for(const p of data.countries.find(c=>c.code===country.value).profiles)profile.add(new Option(p,p));};country.onchange=refresh;refresh();host.append(country,profile);status.textContent='Preview only. Selection does not change institution settings or grading.';button.remove();}catch{status.textContent='Could not load catalogue. Please retry.';button.disabled=false;}});
+document.querySelector('main').append(host);
